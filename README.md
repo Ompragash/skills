@@ -1,6 +1,6 @@
 # Coding agent skills
 
-[Harness local checks](skills/harness-local-checks/SKILL.md) helps a coding agent choose and run the repository's own checks before commit. If a matching Harness pipeline is available, the agent can use the CLI or MCP to learn how CI verifies the code. The local workflow also works from repository evidence alone.
+[Harness Preflight](skills/harness-preflight/SKILL.md) helps a coding agent choose and run the repository's own checks before commit. If a matching Harness pipeline is available, the agent can use the CLI or MCP to learn how CI verifies the code. The local workflow also works from repository evidence alone.
 
 ## Try it in Codex
 
@@ -23,9 +23,9 @@ git switch -c local-preflight-demo 1eb66ee0a5259a2f6ffb23735bf9a6757abc1e7b
 ```sh
 git clone --depth 1 https://github.com/Ompragash/skills.git "$session_dir/skills"
 mkdir -p .agents/skills
-cp -R "$session_dir/skills/skills/harness-local-checks" .agents/skills/
+cp -R "$session_dir/skills/skills/harness-preflight" .agents/skills/
 mkdir -p .git/info
-echo '/.agents/skills/harness-local-checks/' >> .git/info/exclude
+echo '/.agents/skills/harness-preflight/' >> .git/info/exclude
 
 python3 -m venv "$session_dir/venv"
 . "$session_dir/venv/bin/activate"
@@ -51,10 +51,14 @@ codex
 
 Paste this into the new Codex session:
 
-> Use $harness-local-checks to check my uncommitted changes before I commit. Choose the smallest relevant check from this repo. Use the active Python environment and verify the tests import my working checkout. Show me one actionable failure, fix the cause while preserving the tests, and rerun the same check. Report the command, before-and-after results, and what still needs CI. Keep this exercise local.
+> Preflight my changes. Show me one actionable failure, fix the cause while preserving the tests, and rerun the same check. Tell me which snapshot passed and what still needs CI. Keep this demo local.
+
+You can also invoke the skill explicitly with `$harness-preflight`.
 
 **What to look for.** The changed function preserves uppercase letters where callers expect lowercase. The agent should show a concrete failing case, repair the function, and show the same test passing. The exact count depends on its test selector. When it runs the whole affected file, the seeded change produces five failures and 74 passes, followed by 79 passes after the repair.
 
 ## Use it on your own repository
 
-Copy the same skill folder into `.agents/skills/` in your checkout and start a fresh Codex session. The agent can select tests for any language where the repo exposes the relevant commands and the toolchain is available. If you want it to consult an existing PR pipeline, include the pipeline URL in your request. Ask for a commit, push, or hosted check separately when you are ready to publish your change.
+Copy the same skill folder into `.agents/skills/` in your checkout and start a fresh Codex session. The agent can select tests for any language where the repo exposes the relevant commands and the toolchain is available. If you want it to consult an existing PR pipeline, include the pipeline URL in your request. Try “Preflight my changes against this Harness PR pipeline” with its URL, or “Fix it and preflight again” after a failure. Ask for a commit, push, or hosted run when you are ready for that step.
+
+If you installed the earlier `harness-local-checks` skill, replace that project-local installation with `harness-preflight` and start a fresh agent session.
